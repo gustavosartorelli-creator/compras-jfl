@@ -185,6 +185,9 @@ select.filtro{border:1px solid var(--line);border-radius:var(--r);padding:9px 10
 .itens{margin-top:6px;border:1px solid var(--line);border-radius:var(--r)}
 .irow{display:grid;grid-template-columns:24px minmax(0,1fr) 74px 84px 118px 34px;gap:8px;align-items:start;padding:8px 10px;border-top:1px solid var(--line)}
 .irow .pr input{text-align:right}
+.irow input.lk{margin-top:5px;font-size:12px;padding:5px 8px;color:var(--muted)}
+a.lkp{font-size:12px;color:var(--brand);text-decoration:none;white-space:nowrap}
+a.lkp:hover{text-decoration:underline}
 .irow.hd{padding-top:6px;padding-bottom:6px;background:var(--card-2);font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .irow.hd .r{text-align:right}
 @media(max-width:560px){ .irow.hd{display:none} .irow.hd+.irow{border-top:0} }
@@ -336,6 +339,10 @@ const dias = (a, b) => (new Date(b) - new Date(a)) / 864e5;
 const desde = iso => { const d = Math.floor(dias(iso, new Date())); return d <= 0 ? 'hoje' : d === 1 ? 'há 1 dia' : `há ${d} dias`; };
 // Número digitado no formato brasileiro ("1.060,50" ou "1060.5")
 const lerNum = s => { s = String(s ?? '').trim(); if (!s) return null; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = +s; return isFinite(n) ? n : null; };
+// Link do produto: só http(s) vira link clicável; outro texto (ex.: "Coral fosca") aparece como observação
+const linkProduto = (u, pdf) => !u ? '' : /^https?:\/\//i.test(u)
+  ? `<div><a class="lkp" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${pdf ? esc(u.length > 60 ? u.slice(0, 60) + '…' : u) : '🔗 ver produto'}</a></div>`
+  : `<div class="mini">${esc(u)}</div>`;
 const fmtIn = v => v == null || v === '' ? '' : String(+v).replace('.', ',');
 
 let toastT;
@@ -672,7 +679,8 @@ function abrirEditor(det){
   function desenharItens(){
     q('#eItens').innerHTML = `<div class="irow hd"><span></span><span>Descrição</span><span>Qtd</span><span>Unid.</span><span class="r">Valor unit. R$</span><span></span></div>` + itens.map((it, i) => `<div class="irow" data-i="${i}">
       <span class="k">${i + 1}</span>
-      <div class="d"><input data-f="descricao" list="dlCat" placeholder="Descrição do item ou serviço" value="${esc(it.descricao)}" ${itensTravados ? 'disabled' : ''}><div class="ult">${ultimo(it.descricao)}</div></div>
+      <div class="d"><input data-f="descricao" list="dlCat" placeholder="Descrição do item ou serviço" value="${esc(it.descricao)}" ${itensTravados ? 'disabled' : ''}><div class="ult">${ultimo(it.descricao)}</div>
+        <input data-f="link" class="lk" placeholder="Link do produto (opcional)" value="${esc(it.link || '')}" ${itensTravados ? 'disabled' : ''}></div>
       <input data-f="quantidade" inputmode="decimal" placeholder="Qtd" value="${fmtIn(it.quantidade)}" ${itensTravados ? 'disabled' : ''}>
       <input data-f="unidade" list="dlUn" placeholder="Unid." value="${esc(it.unidade)}" ${itensTravados ? 'disabled' : ''}>
       <div class="pr"><input data-f="valor_estimado" inputmode="decimal" placeholder="R$ unit." title="Valor unitário estimado (pode digitar)" class="${it.auto ? 'auto' : ''}" value="${fmtIn(it.valor_estimado)}" ${itensTravados ? 'disabled' : ''}><small data-lt>${linhaTot(it)}</small></div>
@@ -717,7 +725,7 @@ function abrirEditor(det){
       urgente: q('#eUrg').checked, justificativa: q('#eJus').value, departamento: q('#eDep') ? q('#eDep').value : p.departamento,
       projeto: p.projeto && det && p.finalidade_id === (+q('#eFin').value || null) ? p.projeto : null };
     if (validos.some(i => i.valor_estimado != null && i.valor_estimado < 0)) { toast('Confira os preços', true); return; }
-    if (!itensTravados) dados.itens = validos.map(i => ({ id: i.id || null, descricao: i.descricao.trim(), quantidade: i.quantidade, unidade: (i.unidade || 'unid').trim(), valor_estimado: i.valor_estimado }));
+    if (!itensTravados) dados.itens = validos.map(i => ({ id: i.id || null, descricao: i.descricao.trim(), quantidade: i.quantidade, unidade: (i.unidade || 'unid').trim(), valor_estimado: i.valor_estimado, link: (i.link || '').trim() }));
     if (q('#cPP')) Object.assign(dados, { prazo_pagamento: q('#cPP').value, forma_pagamento: q('#cFP').value, prazo_entrega: q('#cPE').value, frete: q('#cFR').value });
     ov.querySelectorAll('.acts .btn').forEach(b => b.disabled = true);
     try {
@@ -853,7 +861,7 @@ function tabelaCotacoes(p, itens, cots){
   const temEst = itens.some(i => i.valor_estimado != null);
   const est = itens.reduce((s, i) => s + (+i.valor_estimado || 0) * i.quantidade, 0);
   return `<table class="t"><thead><tr><th>#</th><th>Item</th><th class="r">Qtd</th><th>Unid.</th><th class="r">Estimado</th>${cots.map(c => `<th class="forn r ${c.id === p.cotacao_id ? 'sel' : ''}">${esc(c.fornecedor)}${c.id === p.cotacao_id ? ' ✓' : ''}<small>${esc([c.prazo_entrega, c.forma_pagamento].filter(Boolean).join(' · '))}</small>${podeEditar ? `<button class="btn link sm" data-ecot="${c.id}">editar</button>` : ''}</th>`).join('')}</tr></thead>
-    <tbody>${itens.map((i, n) => { const m = melhorItem(i), c0 = CAT.get(chave(i.descricao)); return `<tr><td class="mini">${n + 1}</td><td>${esc(i.descricao)}</td><td class="r num">${qtd(i.quantidade)}</td><td>${esc(i.unidade)}</td>
+    <tbody>${itens.map((i, n) => { const m = melhorItem(i), c0 = CAT.get(chave(i.descricao)); return `<tr><td class="mini">${n + 1}</td><td>${esc(i.descricao)}${linkProduto(i.link)}</td><td class="r num">${qtd(i.quantidade)}</td><td>${esc(i.unidade)}</td>
       <td class="r num">${i.valor_estimado != null ? brl(i.valor_estimado) + `<div class="mini">${brl(i.valor_estimado * i.quantidade)}</div>` : '—'}${c0 && c0.valor_unit != null && +c0.valor_unit !== +i.valor_estimado ? `<div class="mini">última ${brl(c0.valor_unit)}</div>` : ''}</td>
       ${cots.map(c => { const v = c.precos[i.id]; return `<td class="r num ${m != null && v === m ? 'best' : ''}">${v == null ? '—' : brl(v)}<div class="mini">${v == null ? '' : brl(v * i.quantidade)}</div></td>`; }).join('')}</tr>`; }).join('')}
     ${cots.length ? `<tr><td></td><td colspan="4" class="mini">Frete</td>${cots.map(c => `<td class="r num">${+c.frete ? brl(c.frete) : '—'}</td>`).join('')}</tr>` : ''}
@@ -872,7 +880,7 @@ function abrirCotacao(det, cot){
     <datalist id="dlForn">${D.fornecedores.map(f => `<option value="${esc(f.nome)}">`).join('')}</datalist>
     <div class="fld" style="margin-top:16px">Preço unitário de cada item</div>
     <div class="box"><table class="t"><thead><tr><th>Item</th><th class="r">Qtd</th><th class="r" style="width:150px">Valor unit. (R$)</th><th class="r">Total</th></tr></thead><tbody>
-      ${itens.map(i => `<tr><td>${esc(i.descricao)}<div class="mini">${[i.valor_estimado != null ? 'Estimado ' + brl(i.valor_estimado) : '', (c => c && c.valor_unit != null ? 'última compra ' + brl(c.valor_unit) : '')(CAT.get(chave(i.descricao)))].filter(Boolean).join(' · ')}</div></td><td class="r num">${qtd(i.quantidade)} ${esc(i.unidade)}</td>
+      ${itens.map(i => `<tr><td>${esc(i.descricao)}${linkProduto(i.link)}<div class="mini">${[i.valor_estimado != null ? 'Estimado ' + brl(i.valor_estimado) : '', (c => c && c.valor_unit != null ? 'última compra ' + brl(c.valor_unit) : '')(CAT.get(chave(i.descricao)))].filter(Boolean).join(' · ')}</div></td><td class="r num">${qtd(i.quantidade)} ${esc(i.unidade)}</td>
         <td class="r"><input data-it="${i.id}" inputmode="decimal" placeholder="${i.valor_estimado != null ? fmtIn(i.valor_estimado) : ''}" value="${fmtIn(cot.precos[i.id])}" style="width:130px;text-align:right;border:1px solid var(--line);border-radius:var(--r);padding:7px 8px;background:var(--field);color:var(--ink)"></td>
         <td class="r num" data-tt="${i.id}"></td></tr>`).join('')}
       <tr><td colspan="2" class="mini">Frete (R$)</td><td class="r"><input id="cFr" inputmode="decimal" value="${fmtIn(+cot.frete || '')}" style="width:130px;text-align:right;border:1px solid var(--line);border-radius:var(--r);padding:7px 8px;background:var(--field);color:var(--ink)"></td><td></td></tr>
@@ -994,7 +1002,7 @@ function imprimir(det){
   // Sem cotação escolhida: usa a única cotação ou, sem nenhuma, o valor estimado de quem pediu
   const base = c || (cots.length === 1 ? cots[0] : null);
   const linhas = itens.map((i, n) => { const v = base ? base.precos[i.id] : (cots.length ? null : i.valor_estimado);
-    return `<tr><td class="c">${n + 1}</td><td class="r">${qtd(i.quantidade)}</td><td class="c">${esc(i.unidade)}</td><td>${esc(i.descricao)}</td><td class="r">${v == null ? '' : brl(v)}</td><td class="r">${v == null ? '' : brl(v * i.quantidade)}</td><td class="r m">${ult(i)}</td></tr>`; }).join('');
+    return `<tr><td class="c">${n + 1}</td><td class="r">${qtd(i.quantidade)}</td><td class="c">${esc(i.unidade)}</td><td>${esc(i.descricao)}${linkProduto(i.link, true)}</td><td class="r">${v == null ? '' : brl(v)}</td><td class="r">${v == null ? '' : brl(v * i.quantidade)}</td><td class="r m">${ult(i)}</td></tr>`; }).join('');
   const total = base ? base.total : !cots.length && itens.some(i => i.valor_estimado != null) ? itens.reduce((s, i) => s + (+i.valor_estimado || 0) * i.quantidade, 0) : null;
   const aprov = det.eventos.filter(e => e.acao === 'aprovar').pop();
   const kv = [['Razão Social', p.razao_social], ['CNPJ', p.cnpj], ['Departamento', (DEPTOS[p.departamento] || p.departamento).toUpperCase()], ['Solicitante', p.solicitante],
