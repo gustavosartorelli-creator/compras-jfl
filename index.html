@@ -121,6 +121,43 @@ select.filtro{border:1px solid var(--line);border-radius:var(--r);padding:9px 10
 @media(max-width:1000px){ .quadro{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media(max-width:640px){ .quadro{grid-template-columns:1fr} .col{min-height:0} }
 
+/* Tela inicial: números no topo, filtros e cartões largos */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:2px}
+.tile b{font:400 28px/1.1 var(--serif)}
+.tile span{font-size:12px;color:var(--muted);font-weight:600}
+.tile:hover{border-color:var(--jfl-bronze)}
+.tile.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.tile.destaque{background:var(--brand);border-color:var(--brand);color:#fff}
+.tile.destaque span{color:rgba(255,255,255,.85)}
+@media(max-width:640px){ .tiles{grid-template-columns:repeat(2,1fr)} .tile b{font-size:24px} }
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.fchip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.fchip span{font-size:11px;color:var(--muted);font-weight:700}
+.fchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fchip.on span{color:var(--bg);opacity:.75}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:10px}
+@media(max-width:560px){ .pcs{grid-template-columns:1fr} }
+.pc{display:flex;gap:14px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;color:var(--ink);width:100%}
+.pc:hover{border-color:var(--jfl-bronze);border-left-color:inherit}
+.pc.st-cotacao{border-left-color:var(--info)} .pc.st-aprovacao{border-left-color:var(--warn)}
+.pc.st-aprovado,.pc.st-comprado{border-left-color:var(--brand)} .pc.st-recebido,.pc.st-pago{border-left-color:var(--ok)}
+.pc.st-recusado,.pc.st-cancelado{border-left-color:var(--bad);opacity:.75}
+.pc.minha{background:var(--brand-bg)}
+.pc-main{min-width:0;flex:1}
+.pc-top{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.pc-ti{font-size:17px;font-weight:600;line-height:1.3}
+.pc-meta{font-size:13px;color:var(--muted);margin-top:3px}
+.pc-next{font-size:13px;color:var(--muted);margin-top:8px}
+.pc-next.meu{color:var(--brand);font-weight:700}
+.pc-side{text-align:right;display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.pc-v{font:400 22px/1.1 var(--serif);white-space:nowrap}
+.pc-vl{font-size:11px;color:var(--muted)}
+.dots{display:flex;gap:3px;margin-top:auto;padding-top:10px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--track)}
+.dots i.f{background:var(--jfl-bronze)} .dots i.a{background:var(--brand);box-shadow:0 0 0 2px var(--brand-bg)}
+
 .chip{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:2px;white-space:nowrap;border:1px solid transparent}
 .chip.rascunho{background:var(--track);color:var(--muted)}
 .chip.cotacao{background:var(--info-bg);color:var(--info)}
@@ -239,6 +276,47 @@ table.t .forn button{margin-top:4px}
 .barra-acoes{position:sticky;bottom:-18px;background:var(--card);border-top:1px solid var(--line);margin:18px -22px -18px;padding:12px 22px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:2}
 .barra-acoes .grow{flex:1}
 @media(max-width:560px){ .barra-acoes{margin:18px -16px -18px;padding:12px 16px} }
+/* Detalhe do pedido */
+.prox{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0 4px;background:var(--card-2)}
+.prox span{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.prox b{font-weight:500;font-size:15px}
+.prox.meu{background:var(--brand-bg);border-color:var(--brand)}
+.prox.meu span{color:var(--brand)}
+.prox-b{display:flex;gap:8px;flex-wrap:wrap}
+.prox-b .btn{padding:11px 18px;font-size:15px}
+@media(max-width:560px){ .prox-b{width:100%} .prox-b .btn{flex:1} }
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border:1px solid var(--line);border-radius:10px;margin-top:12px;overflow:hidden}
+.info>div{padding:11px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0;min-width:0}
+.info span{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.info b{display:block;font-weight:600;font-size:15px;margin-top:2px;overflow-wrap:anywhere}
+.info b.big{font:400 24px/1.15 var(--serif)}
+.info small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+@media(max-width:560px){ .info{grid-template-columns:1fr 1fr} .info>div:first-child,.info>div:last-child:nth-child(even){grid-column:1/-1} }
+.info b{overflow-wrap:break-word;word-break:normal}
+.just{margin-top:12px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.just span{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.itl{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.itl-r{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px 14px;border-top:1px solid var(--line)}
+.itl-r:first-child{border-top:0}
+.itl-n{font-size:12px;color:var(--muted);padding-top:2px}
+.itl-d b{font-weight:600;font-size:15px}
+.itl-d small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.itl-v{font-weight:600;white-space:nowrap;padding-top:1px}
+.itl-tot{background:var(--card-2)}
+.box table.t td:nth-child(2){min-width:170px}
+.box{-webkit-overflow-scrolling:touch}
+.cots{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.cot{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:11px 14px;background:var(--card)}
+.cot b{font-weight:600;font-size:15px} .cot small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.cot-v{text-align:right;flex:none} .cot-v b{font:400 20px/1.15 var(--serif)}
+.cot.menor{border-color:var(--ok);background:var(--ok-bg)} .cot.menor small:last-child{color:var(--ok);font-weight:700}
+.cot.esc{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)} .cot.esc .cot-v small{color:var(--ok);font-weight:700}
+.md.sheet{max-width:420px}
+@media(max-width:560px){ .ov.ov-sheet{align-items:flex-end} .md.sheet{min-height:0;border-radius:16px 16px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))} }
+.menu{display:flex;flex-direction:column;margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.menu button{background:var(--card);text-align:left;padding:14px 16px;font-size:16px;border-top:1px solid var(--line);border-radius:0;color:var(--ink)}
+.menu button:first-child{border-top:0}
+.menu button:hover{background:var(--hover)}
 .impacto{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-top:12px;background:var(--card-2)}
 .impacto .bar{position:relative;height:10px;background:var(--track);border-radius:2px;margin:8px 0 6px;overflow:hidden}
 .impacto .bar i{position:absolute;top:0;bottom:0;left:0}
@@ -486,66 +564,77 @@ function paraMim(p){
 const ACAO_MINHA = { aprovacao: 'aprovar', cotacao: 'cotar', aprovado: 'fechar a compra', recebido: 'pagar', rascunho: 'terminar e enviar', comprado: 'confirmar entrega' };
 
 /* ================= Tela principal ================= */
-function render(){
-  const meus = D.pedidos.filter(paraMim);
-  $('#voce').innerHTML = meus.length ? `<div class="voce"><div class="t">Esperando você (${meus.length})</div><div class="l">${
-    meus.slice(0, 8).map(p => `<button data-id="${p.id}"><b>${ACAO_MINHA[p.status]}</b> · ${numPC(p.numero)} ${esc(p.titulo)}${p.urgente ? ' · <b>URGENTE</b>' : ''}</button>`).join('')
-  }${meus.length > 8 ? `<span class="hint">e mais ${meus.length - 8}</span>` : ''}</div></div>` : '';
-  $('#voce').onclick = e => { const b = e.target.closest('[data-id]'); if (b) abrirPedido(+b.dataset.id); };
+// Próximo passo de um pedido, em linguagem simples
+function proximo(p){
+  if (paraMim(p)) return { meu: true, txt: 'Sua vez: ' + ACAO_MINHA[p.status] + (p.status === 'cotacao' ? ` (${p.n_cot || 0} de 3 cotações)` : '') };
+  const t = { rascunho: `${p.solicitante || 'Solicitante'} termina e envia`, cotacao: `Sara faz as cotações (${p.n_cot || 0} de 3)`, aprovacao: 'Gustavo aprova',
+    aprovado: 'Sara fecha a compra', comprado: 'Aguardando a entrega', recebido: 'Sara faz o pagamento', pago: 'Concluído', recusado: 'Recusado', cancelado: 'Cancelado' }[p.status];
+  return { meu: false, txt: t };
+}
+const FILTROS = [
+  ['abertos', 'Em andamento', p => ABERTOS.includes(p.status)],
+  ['meus', 'Esperando você', p => paraMim(p)],
+  ['rascunho', 'Rascunho'], ['cotacao', 'Em cotação'], ['aprovacao', 'Aprovação'], ['aprovado', 'Aprovado'], ['comprado', 'Comprado'], ['recebido', 'Recebido'],
+  ['pago', 'Concluídos'], ['encerrados', 'Recusados e cancelados', p => ['recusado', 'cancelado'].includes(p.status)],
+  ['todos', 'Todos', () => true]
+].map(([k, n, f]) => ({ k, n, f: f || (p => p.status === k) }));
+let FILTRO = 'abertos';
 
-  const abertos = D.pedidos.filter(p => ABERTOS.includes(p.status)).length;
-  const abas = [['quadro', 'Em andamento', abertos], ['lista', 'Todos os pedidos'], ['resumo', 'Resumo']].concat(ehCompras() ? [['cadastros', 'Cadastros']] : []);
-  if (!abas.some(a => a[0] === ABA)) ABA = 'quadro';
-  $('#tabs').innerHTML = abas.map(([k, t, n]) => `<button data-a="${k}" class="${k === ABA ? 'on' : ''}">${t}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('');
+function render(){
+  $('#voce').innerHTML = '';
+  if (ABA === 'quadro' || ABA === 'lista') ABA = 'pedidos';
+  const abas = [['pedidos', 'Pedidos'], ['resumo', 'Resumo']].concat(ehCompras() ? [['cadastros', 'Cadastros']] : []);
+  if (!abas.some(a => a[0] === ABA)) ABA = 'pedidos';
+  $('#tabs').innerHTML = abas.map(([k, t]) => `<button data-a="${k}" class="${k === ABA ? 'on' : ''}">${t}</button>`).join('');
   $('#tabs').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; ABA = b.dataset.a; store.set('aba', ABA); render(); };
 
   const podeCriar = papel() !== 'leitura';
-  $('#barra').classList.toggle('hidden', ABA === 'cadastros');
-  $('#barra').innerHTML =`<input class="busca grow" id="busca" placeholder="Buscar por item, título, fornecedor ou número" value="${esc(BUSCA)}">`
-    + (ABA === 'lista' ? `<select class="filtro" id="fSt"><option value="">Todas as etapas</option>${Object.entries(ETAPAS).map(([k, e]) => `<option value="${k}" ${FST === k ? 'selected' : ''}>${e.nome}</option>`).join('')}</select>` : '')
+  $('#barra').classList.toggle('hidden', ABA !== 'pedidos');
+  $('#barra').innerHTML = `<input class="busca grow" id="busca" type="search" placeholder="Buscar item, pedido, fornecedor…" value="${esc(BUSCA)}">`
     + (podeCriar ? '<button class="btn" id="bNovo">+ Novo pedido</button>' : '');
   if (podeCriar) $('#bNovo').onclick = () => abrirEditor();
   $('#busca').oninput = e => { BUSCA = e.target.value; desenhar(); };
-  if ($('#fSt')) $('#fSt').onchange = e => { FST = e.target.value; desenhar(); };
   desenhar();
 }
-let BUSCA = '', FST = '';
+let BUSCA = '';
 function filtrados(){
-  const q = chave(BUSCA);
-  return D.pedidos.filter(p => (!q || chave([p.titulo, p.itens, p.fornecedor, p.finalidade, p.solicitante, numPC(p.numero), p.numero].join(' ')).includes(q)) && (!FST || p.status === FST));
+  const q = chave(BUSCA), f = FILTROS.find(x => x.k === FILTRO) || FILTROS[0];
+  return D.pedidos.filter(p => (!q || chave([p.titulo, p.itens, p.fornecedor, p.finalidade, p.solicitante, numPC(p.numero), p.numero].join(' ')).includes(q)) && (q ? true : f.f(p)))
+    .sort((a, b) => (paraMim(b) - paraMim(a)) || (b.urgente - a.urgente) || (new Date(b.atualizado_em) - new Date(a.atualizado_em)));
 }
 function desenhar(){
   const el = $('#conteudo');
-  el.onclick = e => { const b = e.target.closest('[data-id]'); if (b) abrirPedido(+b.dataset.id); };
+  el.onclick = e => {
+    const f = e.target.closest('[data-f]'); if (f) { FILTRO = f.dataset.f; desenhar(); return; }
+    const b = e.target.closest('[data-id]'); if (b) abrirPedido(+b.dataset.id);
+  };
   if (ABA === 'resumo') return resumo(el);
   if (ABA === 'cadastros') return cadastros(el);
-  const lista = filtrados();
   if (!D.pedidos.length) { el.innerHTML = `<div class="empty"><div class="ttl">Nenhum pedido ainda</div>Toque em <b>+ Novo pedido</b> para começar.</div>`; return; }
-  if (ABA === 'quadro') {
-    el.innerHTML = `<div class="quadro">${ABERTOS.map(st => {
-      const ps = lista.filter(p => p.status === st).sort((a, b) => (b.urgente - a.urgente) || (new Date(a.atualizado_em) - new Date(b.atualizado_em)));
-      const tot = ps.reduce((s, p) => s + (valorPedido(p) || 0), 0);
-      return `<div class="col"><h4><span>${ETAPAS[st].nome}<small>${ETAPAS[st].quem}</small></span><span class="q">${ps.length}</span></h4>
-        ${ps.map(cartao).join('') || '<div class="vazio">—</div>'}
-        ${tot ? `<div class="mini" style="text-align:right;padding:0 4px">${brl0(tot)}</div>` : ''}</div>`;
-    }).join('')}</div>`;
-    return;
-  }
-  el.innerHTML = lista.length ? `<div class="tbl"><div class="lrow head"><span>Nº</span><span>Pedido</span><span class="c-f">Fornecedor</span><span class="c-d">Atualizado</span><span>Etapa</span><span class="r">Valor</span></div>${
-    lista.map(p => `<div class="lrow" data-id="${p.id}"><span class="c-n mini">${numPC(p.numero)}</span>
-      <span><b>${esc(p.titulo)}</b>${p.urgente ? ' <span class="chip urg">urgente</span>' : ''}<div class="m">${esc(p.itens || 'sem itens')}</div></span>
-      <span class="c-f mini">${esc(p.fornecedor || '')}</span><span class="c-d mini">${dataBR(p.atualizado_em)}</span>
-      <span><span class="chip ${p.status}">${ETAPAS[p.status].nome}</span></span><span class="r num">${brl(valorPedido(p))}</span></div>`).join('')}</div>`
-    : '<div class="empty">Nada encontrado.</div>';
+  const meus = D.pedidos.filter(paraMim).length, n = k => D.pedidos.filter(FILTROS.find(x => x.k === k).f).length;
+  if (FILTRO === 'meus' && !meus) FILTRO = 'abertos';
+  const lista = filtrados();
+  const tiles = [['meus', 'Esperando você', meus, meus ? 'destaque' : ''], ['abertos', 'Em andamento', n('abertos'), ''], ['comprado', 'Aguardando entrega', n('comprado'), ''], ['pago', 'Concluídos', n('pago'), '']];
+  el.innerHTML = `
+    <div class="tiles">${tiles.map(([k, t, v, c]) => `<button class="tile ${c} ${FILTRO === k ? 'on' : ''}" data-f="${k}"><b class="num">${v}</b><span>${t}</span></button>`).join('')}</div>
+    <div class="chips">${FILTROS.filter(f => !['meus'].includes(f.k)).map(f => { const c = n(f.k); return (c || f.k === FILTRO || ['abertos', 'todos'].includes(f.k)) ? `<button class="fchip ${FILTRO === f.k ? 'on' : ''}" data-f="${f.k}">${f.n}<span>${c}</span></button>` : ''; }).join('')}</div>
+    ${BUSCA ? `<div class="hint" style="margin:0 2px 10px">Buscando em todos os pedidos: ${lista.length} encontrado(s)</div>` : ''}
+    <div class="pcs">${lista.map(cartao).join('') || '<div class="empty" style="grid-column:1/-1">Nenhum pedido aqui.</div>'}</div>`;
 }
 function cartao(p){
-  const g = pagador(p.pagador_id), v = valorPedido(p);
-  return `<button class="card ${paraMim(p) ? 'minha' : ''}" data-id="${p.id}">
-    <div class="n">${numPC(p.numero)}${g ? `<span class="chip pg">${esc(g.nome)}</span>` : ''}${p.urgente ? '<span class="chip urg">urgente</span>' : ''}</div>
-    <div class="ti">${esc(p.titulo)}</div>
-    <div class="it">${esc(p.itens || 'sem itens')}</div>
-    <div class="ft"><span>${esc(p.solicitante || '')} · ${desde(p.atualizado_em)}</span>${v != null ? `<b class="num" title="${p.total_aprovado != null ? 'Aprovado' : p.menor_cot != null ? 'Menor cotação' : 'Estimado'}">${p.total_aprovado == null && p.menor_cot == null ? '~' : ''}${brl0(v)}</b>` : ''}</div>
-    ${p.status === 'cotacao' ? `<div class="ft"><span>${p.n_cot} de 3 cotações</span></div>` : ''}
+  const g = pagador(p.pagador_id), v = valorPedido(p), px = proximo(p), idx = FLUXO.indexOf(p.status);
+  const vl = p.total_aprovado != null ? 'aprovado' : p.menor_cot != null ? 'menor cotação' : v != null ? 'estimado' : '';
+  return `<button class="pc st-${p.status} ${px.meu ? 'minha' : ''}" data-id="${p.id}">
+    <div class="pc-main">
+      <div class="pc-top"><span class="chip ${p.status}">${ETAPAS[p.status].nome}</span>${g ? `<span class="chip pg">${esc(g.nome)}</span>` : ''}${p.urgente ? '<span class="chip urg">urgente</span>' : ''}</div>
+      <div class="pc-ti">${esc(p.titulo)}</div>
+      <div class="pc-meta">${numPC(p.numero)} · ${p.n_itens || 0} ${p.n_itens === 1 ? 'item' : 'itens'} · ${esc(p.solicitante || '')} · ${desde(p.atualizado_em)}${p.fornecedor ? ' · ' + esc(p.fornecedor) : ''}</div>
+      <div class="pc-next ${px.meu ? 'meu' : ''}">${px.meu ? '●' : '→'} ${esc(px.txt)}</div>
+    </div>
+    <div class="pc-side">
+      ${v != null ? `<div class="pc-v num">${brl0(v)}</div><div class="pc-vl">${vl}</div>` : '<div class="pc-vl">sem valor</div>'}
+      ${idx >= 0 ? `<div class="dots" title="Etapa ${idx + 1} de ${FLUXO.length}">${FLUXO.map((s, i) => `<i class="${i < idx ? 'f' : i === idx ? 'a' : ''}"></i>`).join('')}</div>` : ''}
+    </div>
   </button>`;
 }
 
@@ -782,20 +871,27 @@ async function abrirPedido(id, acabouDe){
   const menor = cots.length ? Math.min(...cots.map(c => +c.total)) : null;
   const estimado = itens.some(i => i.valor_estimado != null) ? itens.reduce((s, i) => s + (+i.valor_estimado || 0) * i.quantidade, 0) : null;
   const idx = FLUXO.indexOf(p.status);
+  const forn = (cots.find(c => c.id === p.cotacao_id) || {}).fornecedor;
+  const valor = p.total_aprovado != null ? ['Valor aprovado', p.total_aprovado] : menor != null ? ['Menor cotação', menor] : ['Valor estimado', estimado];
   const ov = modal(`
-    <div class="mini">${numPC(p.numero)} · ${esc(DEPTOS[p.departamento] || p.departamento)} · pedido por ${esc(p.solicitante || '')} em ${dataBR(p.criado_em)}</div>
+    <div class="mini">${numPC(p.numero)} · ${esc(DEPTOS[p.departamento] || p.departamento)}</div>
     <h3>${esc(p.titulo)}</h3>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="chip ${p.status}">${ETAPAS[p.status].nome}</span>${p.urgente ? '<span class="chip urg">urgente</span>' : ''}${ETAPAS[p.status].quem ? `<span class="mini">${ETAPAS[p.status].quem}</span>` : ''}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="chip ${p.status}">${ETAPAS[p.status].nome}</span>${g ? `<span class="chip pg">${esc(g.nome)}</span>` : ''}${p.urgente ? '<span class="chip urg">urgente</span>' : ''}</div>
     ${idx >= 0 ? `<div class="passos">${FLUXO.map((s, i) => `<div class="${i < idx ? 'feito' : i === idx ? 'atual' : ''}"><i></i>${ETAPAS[s].nome.replace('Aguardando ', '')}</div>`).join('')}</div>` : ''}
-    <div class="kv">
-      <div><span>Quem paga</span><b>${esc(g ? g.nome : '—')}</b><div class="mini">${esc(p.razao_social || '')}</div></div>
-      <div><span>Finalidade</span><b>${esc(p.finalidade || '—')}</b><div class="mini">${esc([p.projeto, p.centro_custo && 'CC ' + p.centro_custo].filter(Boolean).join(' · '))}</div></div>
-      <div><span>${p.total_aprovado != null ? 'Valor aprovado' : menor != null ? 'Menor cotação' : 'Estimado'}</span><b class="num">${brl(p.total_aprovado != null ? p.total_aprovado : menor != null ? menor : estimado)}</b>${estimado != null && (p.total_aprovado != null || menor != null) ? `<div class="mini">estimado ${brl(estimado)}</div>` : ''}</div>
-      <div><span>Fornecedor</span><b>${esc((cots.find(c => c.id === p.cotacao_id) || {}).fornecedor || '—')}</b>${p.nf ? `<div class="mini">NF ${esc(p.nf)}</div>` : ''}</div>
+    <div id="dProx"></div>
+    <div class="info">
+      <div><span>${valor[0]}</span><b class="num big">${brl(valor[1])}</b>${estimado != null && valor[0] !== 'Valor estimado' ? `<small>estimado ${brl(estimado)}</small>` : ''}</div>
+      <div><span>Quem paga</span><b>${esc(g ? g.nome : '—')}</b><small>${esc(p.razao_social || '')}</small></div>
+      <div><span>Finalidade</span><b>${esc(nomeBonito(p.finalidade) || '—').replace(/\//g, '/<wbr>')}</b><small>${esc([p.projeto, p.centro_custo && 'CC ' + p.centro_custo].filter(Boolean).join(' · '))}</small></div>
+      ${forn ? `<div><span>Fornecedor</span><b>${esc(forn)}</b>${p.nf ? `<small>NF ${esc(p.nf)}</small>` : ''}</div>` : ''}
+      <div><span>Pedido por</span><b>${esc(p.solicitante || '—')}</b><small>${dataBR(p.criado_em)}</small></div>
     </div>
-    ${p.justificativa ? `<div class="mini" style="text-transform:uppercase;letter-spacing:.1em;font-weight:600">Justificativa</div><p style="margin:4px 0 0;white-space:pre-wrap">${esc(p.justificativa)}</p>` : ''}
-    <div class="sec-t">${cots.length ? 'Itens e cotações' : 'Itens'}<span class="tot">${cots.length ? cots.length + (cots.length === 1 ? ' cotação' : ' cotações') : ''}</span></div>
-    <div class="box">${tabelaCotacoes(p, itens, cots)}</div>
+    ${p.justificativa ? `<div class="just"><span>Por que precisa</span>${esc(p.justificativa)}</div>` : ''}
+    <div class="sec-t">${cots.length ? 'Itens e cotações' : `${itens.length} ${itens.length === 1 ? 'item' : 'itens'}`}<span class="tot">${cots.length ? cots.length + (cots.length === 1 ? ' cotação' : ' cotações') : estimado != null ? 'total ' + brl(estimado) : ''}</span></div>
+    ${cots.length ? `<div class="cots">${[...cots].sort((a, b) => a.total - b.total).map((c, i) => `<div class="cot ${c.id === p.cotacao_id ? 'esc' : i === 0 && cots.length > 1 && !p.cotacao_id ? 'menor' : ''}">
+        <div><b>${esc(c.fornecedor)}</b><small>${esc([c.prazo_entrega && 'entrega ' + c.prazo_entrega, c.forma_pagamento].filter(Boolean).join(' · ') || '—')}</small></div>
+        <div class="cot-v"><b class="num">${brl(c.total)}</b><small>${c.id === p.cotacao_id ? '✓ aprovada' : i === 0 && cots.length > 1 ? 'menor preço' : estimado ? (c.total > estimado ? '+' : '') + Math.round((c.total / estimado - 1) * 100) + '% do estimado' : ''}</small></div></div>`).join('')}</div>
+      <div class="sec-t">Preço por item</div><div class="box">${tabelaCotacoes(p, itens, cots)}</div>` : listaItens(itens)}
     ${cots.length && cots.length < 3 && ['cotacao', 'aprovacao'].includes(p.status) ? `<div class="mini" style="margin-top:6px">A regra é ter 3 cotações${cots.length ? `; há ${cots.length}` : ''}.</div>` : ''}
     <div class="sec-t">Anexos<span class="tot"><label class="btn link" style="cursor:pointer">+ anexar<input type="file" id="dAnexo" accept="image/*,application/pdf" multiple hidden></label></span></div>
     <div class="anexos">${det.anexos.map(a => `<span class="anexo"><span>${{ foto: '📷', orcamento: '📄', nf: '🧾', outro: '📎' }[a.tipo]}</span><button data-ver="${a.id}" title="${esc(a.nome)}">${esc(a.nome)}</button>${a.cotacao_id ? `<span class="mini">${esc((cots.find(c => c.id === a.cotacao_id) || {}).fornecedor || '')}</span>` : ''}${(ehCompras() || a.por === u.nome) ? `<button class="xx" data-xa="${a.id}" title="Excluir anexo">✕</button>` : ''}</span>`).join('') || '<span class="hint">Nenhum anexo.</span>'}</div>
@@ -805,26 +901,47 @@ async function abrirPedido(id, acabouDe){
     <div class="barra-acoes" id="dAcoes"></div>`, 'wide');
   const q = s => ov.querySelector(s);
 
-  // Ações conforme a etapa e o papel
-  const A = [];
+  // Ações conforme a etapa e o papel: P = principal (botão grande), S = secundária (vai para "Mais ações")
+  const P = [], M = [];
   const st = p.status;
-  if (st === 'rascunho' && (dono || ehCompras())) A.push(['Editar', 'sec', () => abrirEditor(det)], ['Enviar para cotação', '', () => acao('enviar')]);
-  if (st === 'cotacao' && ehCompras()) A.push(['+ Cotação', 'sec', () => abrirCotacao(det)], ['Editar pedido', 'sec', () => abrirEditor(det)], ['Devolver ao solicitante', 'link', () => acao('devolver', 'Devolver ao solicitante', 'O pedido volta para rascunho.')], ['Enviar para aprovação', '', () => {
+  const pedirAprov = () => {
     if (!cots.length) return toast('Inclua pelo menos uma cotação', true);
     if (cots.some(c => itens.some(i => c.precos[i.id] == null))) return toast('Há itens sem preço em alguma cotação', true);
     acao('pedir_aprovacao');
-  }]);
-  if (st === 'aprovacao' && ehCompras() && !ehAprovador()) A.push(['+ Cotação', 'sec', () => abrirCotacao(det)]);
-  if (st === 'aprovacao' && ehAprovador()) A.push(['Recusar', 'danger', () => acao('recusar', 'Recusar o pedido', 'O pedido será encerrado.')], ['Devolver para cotação', 'sec', () => acao('devolver', 'Devolver para a Sara', 'Diga o que precisa mudar (mais cotações, outro fornecedor…).')], ['Aprovar', 'ok', () => abrirAprovar(det)]);
-  if (st === 'aprovado' && ehCompras()) A.push(['Compra feita', '', () => abrirComprar(det)]);
-  if (st === 'comprado' && papel() !== 'leitura') A.push(['Confirmar recebimento', '', () => abrirReceber(det)]);
-  if (st === 'recebido' && ehCompras()) A.push(['Marcar como pago', '', () => acao('pagar')]);
-  if (['cotacao', 'aprovacao', 'aprovado'].includes(st) && ehCompras() || (st === 'rascunho' && (dono || ehCompras()))) A.unshift(['Cancelar pedido', 'link', () => acao('cancelar', 'Cancelar o pedido', 'O pedido será encerrado sem compra.')]);
-  q('#dAcoes').innerHTML = `<button class="btn link" id="dPdf">PDF</button><button class="btn link" id="dZap">WhatsApp</button><span class="grow"></span>`
-    + A.map(([t, c], i) => `<button class="btn ${c}" data-a="${i}">${t}</button>`).join('');
-  q('#dAcoes').onclick = e => { const b = e.target.closest('[data-a]'); if (b) A[+b.dataset.a][2](); };
-  q('#dPdf').onclick = () => imprimir(det);
-  q('#dZap').onclick = () => whatsapp(det);
+  };
+  if (st === 'rascunho' && (dono || ehCompras())) { P.push(['Enviar para cotação', '', () => acao('enviar')]); M.push(['✏️ Editar pedido', () => abrirEditor(det)]); }
+  if (st === 'cotacao' && ehCompras()) {
+    if (cots.length >= 1) P.push(['Enviar para aprovação', '', pedirAprov]);
+    P.unshift(['+ Adicionar cotação', cots.length ? 'sec' : '', () => abrirCotacao(det)]);
+    M.push(['✏️ Editar pedido', () => abrirEditor(det)], ['↩️ Devolver ao solicitante', () => acao('devolver', 'Devolver ao solicitante', 'O pedido volta para rascunho.')]);
+  }
+  if (st === 'aprovacao' && ehCompras() && !ehAprovador()) M.push(['+ Adicionar cotação', () => abrirCotacao(det)]);
+  if (st === 'aprovacao' && ehAprovador()) {
+    P.push(['Aprovar', 'ok', () => abrirAprovar(det)]);
+    M.push(['↩️ Devolver para cotação', () => acao('devolver', 'Devolver para a Sara', 'Diga o que precisa mudar (mais cotações, outro fornecedor…).')], ['⛔ Recusar pedido', () => acao('recusar', 'Recusar o pedido', 'O pedido será encerrado.')]);
+  }
+  if (st === 'aprovado' && ehCompras()) P.push(['Compra feita', '', () => abrirComprar(det)]);
+  if (st === 'comprado' && papel() !== 'leitura') P.push(['Confirmar recebimento', '', () => abrirReceber(det)]);
+  if (st === 'recebido' && ehCompras()) P.push(['Marcar como pago', '', () => acao('pagar')]);
+  M.push(['📄 Gerar PDF', () => imprimir(det)], ['💬 Avisar no WhatsApp', () => whatsapp(det)]);
+  if (['cotacao', 'aprovacao', 'aprovado'].includes(st) && ehCompras() || (st === 'rascunho' && (dono || ehCompras()))) M.push(['✕ Cancelar pedido', () => acao('cancelar', 'Cancelar o pedido', 'O pedido será encerrado sem compra.')]);
+
+  // Cartão "próximo passo": diz de quem é a vez e põe o botão principal ali
+  const txtProx = { rascunho: 'Terminar o pedido e enviar para a Sara cotar.', cotacao: `Lançar as cotações dos fornecedores (${cots.length} de 3) e enviar para aprovação.`,
+    aprovacao: 'Escolher o fornecedor e aprovar a compra.', aprovado: 'Fazer a compra com o fornecedor aprovado.', comprado: 'Quando chegar, conferir com a nota fiscal e confirmar.',
+    recebido: 'Pagar o fornecedor e marcar como pago.' }[st];
+  q('#dProx').innerHTML = P.length
+    ? `<div class="prox meu"><div><span>Sua vez</span><b>${txtProx || ''}</b></div><div class="prox-b">${P.map(([t, c], i) => `<button class="btn ${c}" data-p="${i}">${t}</button>`).join('')}</div></div>`
+    : ETAPAS[st].quem ? `<div class="prox"><div><span>Próximo passo</span><b>${esc(proximo(Object.assign({}, p, { n_cot: cots.length })).txt)}</b></div></div>` : '';
+  q('#dProx').onclick = e => { const b = e.target.closest('[data-p]'); if (b) P[+b.dataset.p][2](); };
+  q('#dAcoes').innerHTML = `<button class="btn sec" id="dMais">Mais ações ▾</button><span class="grow"></span>`
+    + P.slice(-1).map(([t, c]) => `<button class="btn ${c || ''}" id="dPri">${t}</button>`).join('');
+  if (q('#dPri')) q('#dPri').onclick = () => P[P.length - 1][2]();
+  q('#dMais').onclick = () => {
+    const m = modal(`<h3>Mais ações</h3><div class="menu">${M.map(([t], i) => `<button data-m="${i}">${t}</button>`).join('')}</div>`, 'sheet');
+    m.classList.add('ov-sheet');
+    m.querySelector('.menu').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; fechar(m); M[+b.dataset.m][1](); };
+  };
 
   async function acao(a, titulo, texto){
     let com = null;
@@ -852,6 +969,23 @@ async function abrirPedido(id, acabouDe){
   });
   // Depois de mudar de etapa, oferece avisar a próxima pessoa
   if (acabouDe && ['enviar', 'pedir_aprovacao', 'aprovar', 'devolver', 'comprar'].includes(acabouDe)) setTimeout(() => toast('Use o botão WhatsApp para avisar quem vem a seguir'), 2700);
+}
+
+// "ELÉTRICA/HIDRÁULICA/PINTURA RESIDENCIAL" → "Elétrica/Hidráulica/Pintura Residencial" (OPEX/CAPEX continuam em maiúsculas)
+function nomeBonito(t){
+  if (!t || t !== t.toUpperCase()) return t;
+  return t.toLowerCase().replace(/(^|[\s/(\-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
+    .replace(/\b(Opex|Capex|Spe)\b/g, x => x.toUpperCase()).replace(/ (E|De|Da|Do|Das|Dos) /g, x => x.toLowerCase());
+}
+// Itens em lista (sem cotação ainda): fácil de ler no celular
+function listaItens(itens){
+  const tot = itens.reduce((s, i) => s + (+i.valor_estimado || 0) * i.quantidade, 0);
+  return `<div class="itl">${itens.map((i, n) => { const c0 = CAT.get(chave(i.descricao)); return `<div class="itl-r">
+      <span class="itl-n">${n + 1}</span>
+      <div class="itl-d"><b>${esc(i.descricao)}</b>${linkProduto(i.link)}
+        <small>${qtd(i.quantidade)} ${esc(i.unidade)}${i.valor_estimado != null ? ` × ${brl(i.valor_estimado)}` : ''}${c0 && c0.valor_unit != null && +c0.valor_unit !== +i.valor_estimado ? ` · última compra ${brl(c0.valor_unit)}` : ''}</small></div>
+      <span class="itl-v num">${i.valor_estimado != null ? brl(i.valor_estimado * i.quantidade) : '—'}</span></div>`; }).join('')}
+    ${tot ? `<div class="itl-r itl-tot"><span></span><b>Total estimado</b><span class="itl-v num">${brl(tot)}</span></div>` : ''}</div>`;
 }
 
 function tabelaCotacoes(p, itens, cots){
