@@ -305,6 +305,21 @@ table.t .forn button{margin-top:4px}
 .itl-tot{background:var(--card-2)}
 .box table.t td:nth-child(2){min-width:170px}
 .box{-webkit-overflow-scrolling:touch}
+.orc{border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-top:12px;background:var(--card)}
+.orc.estourou{border-color:var(--bad)}
+.orc-t{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.orc-t span{color:var(--muted);font-weight:600}
+.orc.estourou .orc-t span{color:var(--bad)}
+.orc-bar{position:relative;height:10px;background:var(--track);border-radius:5px;margin:9px 0 10px;overflow:hidden}
+.orc-bar i{position:absolute;top:0;bottom:0;left:0}
+.orc-bar .g,.orc-l i.g{background:var(--jfl-bronze)} .orc-bar .c,.orc-l i.c{background:var(--warn)} .orc-bar .e,.orc-l i.e{background:var(--brand)}
+.orc-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 14px}
+.orc-l span{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.orc-l span i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.orc-l b{font-size:15px;font-weight:600}
+.orc-l .sobra b{color:var(--ok)}
+.orc.estourou .orc-l .sobra b,.orc.estourou .orc-l .sobra span{color:var(--bad)}
+.orc-n{font-size:12px;color:var(--muted);margin-top:8px}
 .cots{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
 .cot{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:11px 14px;background:var(--card)}
 .cot b{font-weight:600;font-size:15px} .cot small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
@@ -542,6 +557,7 @@ window.addEventListener('hashchange', () => { if (S.pin) abrirDoLink(); });
 /* ================= Dados ================= */
 async function carregar(){
   mostrarLogoPredio();
+  ORC.clear(); // orçamento sempre fresco depois de qualquer mudança
   if (!D.pedidos.length) $('#conteudo').innerHTML = '<div class="empty">Carregando…</div>';
   try { D = await rpc('cmp_painel', { p_pin: S.pin, p_predio: PREDIO }); }
   catch (e) { $('#conteudo').innerHTML = `<div class="empty"><div class="ttl">Não foi possível carregar</div>${esc(e.message)}</div>`; return; }
@@ -562,6 +578,54 @@ function paraMim(p){
   return false;
 }
 const ACAO_MINHA = { aprovacao: 'aprovar', cotacao: 'cotar', aprovado: 'fechar a compra', recebido: 'pagar', rascunho: 'terminar e enviar', comprado: 'confirmar entrega' };
+
+/* ================= Orçamento do mês (lido do app de Orçamento) ================= */
+const MESES_NOME = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const ORC = new Map(); // "predio|2026-12" → Map(finalidade_id → dados)
+async function orcamentoDoMes(ano, mes){
+  const k = `${PREDIO}|${ano}-${mes}`;
+  if (!ORC.has(k)) ORC.set(k, rpc('cmp_orcamento', { p_pin: S.pin, p_predio: PREDIO, p_ano: ano, p_mes: mes })
+    .then(r => new Map(r.map(x => [x.finalidade_id, x]))).catch(() => { ORC.delete(k); return new Map(); }));
+  return ORC.get(k);
+}
+// Mês de referência de um pedido: o da aprovação; antes disso, o mês atual
+function mesDoPedido(p){
+  const d = p && p.aprovado_em ? new Date(p.aprovado_em) : new Date();
+  const [y, m] = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit' }).format(d).split('-').map(Number);
+  return { ano: y, mes: m };
+}
+// Quadro "orçado x gasto" da finalidade, com o valor deste pedido
+async function quadroOrcamento(el, p, valorEste){
+  if (!el) return;
+  if (!p.finalidade_id) { el.innerHTML = ''; return; }
+  const { ano, mes } = mesDoPedido(p);
+  el.innerHTML = '<div class="orc"><span class="hint">Consultando o orçamento…</span></div>';
+  const o = (await orcamentoDoMes(ano, mes)).get(p.finalidade_id);
+  if (!o) { el.innerHTML = '<div class="orc"><span class="hint">Esta finalidade não tem orçamento cadastrado.</span></div>'; return; }
+  const orc = +o.orcado_mes || 0, gasto = o.gasto_mes == null ? null : +o.gasto_mes;
+  // aprovado e ainda não pago, sem contar este pedido
+  const jaConta = p.id && ['aprovado', 'comprado', 'recebido'].includes(p.status);
+  const comp = Math.max(0, (+o.comprometido || 0) - (jaConta ? +p.total_aprovado || 0 : 0));
+  const este = +valorEste || 0, usado = (gasto || 0) + comp + este, sobra = orc - usado;
+  const w = v => orc > 0 ? Math.min(100, v / orc * 100) : 0;
+  const pctAno = +o.orcado_ano > 0 ? Math.round(+o.gasto_ano / +o.orcado_ano * 100) : null;
+  const nm = MESES_NOME[mes - 1];
+  el.innerHTML = `<div class="orc ${sobra < 0 ? 'estourou' : ''}">
+    <div class="orc-t"><b>Orçamento de ${nm}</b><span class="num">${orc > 0 ? Math.round(usado / orc * 100) + '% usado' : ''}</span></div>
+    <div class="orc-bar"><i class="g" style="width:${w(gasto || 0)}%"></i><i class="c" style="left:${w(gasto || 0)}%;width:${w(comp)}%"></i><i class="e" style="left:${w((gasto || 0) + comp)}%;width:${w(este)}%"></i></div>
+    <div class="orc-l">
+      <div><span>Orçado no mês</span><b class="num">${brl(orc)}</b></div>
+      <div><span><i class="g"></i>Já gasto</span><b class="num">${gasto == null ? '—' : brl(gasto)}</b></div>
+      ${comp ? `<div><span><i class="c"></i>Aprovado a pagar</span><b class="num">${brl(comp)}</b></div>` : ''}
+      <div><span><i class="e"></i>Este pedido</span><b class="num">${este ? brl(este) : '—'}</b></div>
+      <div class="sobra"><span>${sobra < 0 ? 'Passa do orçado em' : 'Sobra no mês'}</span><b class="num">${brl(Math.abs(sobra))}</b></div>
+    </div>
+    <div class="orc-n">${[
+      gasto == null ? 'Gasto do mês não disponível (lançado à mão no Orçamento).' : !o.mes_importado ? `Gastos de ${nm} ainda não importados da Umuarama.` : '',
+      pctAno != null ? `No ano: gasto ${brl0(o.gasto_ano)} de ${brl0(o.orcado_ano)} (${pctAno}%).` : '',
+      o.atualizado_em ? `Atualizado em ${quando(o.atualizado_em)}.` : ''].filter(Boolean).join(' ')}</div>
+  </div>`;
+}
 
 /* ================= Tela principal ================= */
 // Próximo passo de um pedido, em linguagem simples
@@ -736,6 +800,7 @@ function abrirEditor(det){
     ${ehCompras() ? `<label class="fld">Departamento<select id="eDep">${Object.entries(DEPTOS).map(([k, n]) => `<option value="${k}" ${p.departamento === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
     <div class="fld">Quem paga<div class="seg" id="ePag">${D.pagadores.map(g => `<button type="button" data-g="${g.id}" class="${p.pagador_id === g.id ? 'on' : ''}">${esc(g.nome)}<small>${esc(g.razao_social)}</small></button>`).join('')}</div></div>
     <label class="fld">Finalidade<select id="eFin"></select></label>
+    <div id="eOrc"></div>
     <div class="fld" style="margin-top:16px">Itens ${itensTravados ? '<span class="mini" style="text-transform:none;letter-spacing:0">(travados depois da aprovação)</span>' : ''}<div class="itens" id="eItens"></div></div>
     ${itensTravados ? '' : '<button class="btn sec sm" id="eAdd" style="margin-top:8px">+ Item</button>'}
     <label class="chk"><input type="checkbox" id="eUrg" ${p.urgente ? 'checked' : ''}> Urgente</label>
@@ -778,7 +843,11 @@ function abrirEditor(det){
     somar();
   }
   const linhaTot = it => it.valor_estimado != null && it.quantidade > 0 ? '= ' + brl(it.valor_estimado * it.quantidade) : '';
-  const somar = () => { const t = itens.reduce((s, it) => s + (it.valor_estimado != null && it.quantidade > 0 ? it.valor_estimado * it.quantidade : 0), 0); q('#eTot').textContent = t ? brl(t) : '—'; };
+  // Quadro do orçamento da finalidade escolhida, com o total estimado do pedido (atualiza enquanto digita)
+  let tOrc;
+  const atualizarOrc = t => { clearTimeout(tOrc); tOrc = setTimeout(() => quadroOrcamento(q('#eOrc'), Object.assign({}, p, { finalidade_id: +q('#eFin').value || null }), t), 250); };
+  const somar = () => { const t = itens.reduce((s, it) => s + (it.valor_estimado != null && it.quantidade > 0 ? it.valor_estimado * it.quantidade : 0), 0); q('#eTot').textContent = t ? brl(t) : '—'; atualizarOrc(t); };
+  q('#eFin').addEventListener('change', somar);
   desenharItens();
   q('#eItens').oninput = e => {
     const r = e.target.closest('[data-i]'), f = e.target.dataset.f; if (!r || !f) return;
@@ -886,6 +955,7 @@ async function abrirPedido(id, acabouDe){
       ${forn ? `<div><span>Fornecedor</span><b>${esc(forn)}</b>${p.nf ? `<small>NF ${esc(p.nf)}</small>` : ''}</div>` : ''}
       <div><span>Pedido por</span><b>${esc(p.solicitante || '—')}</b><small>${dataBR(p.criado_em)}</small></div>
     </div>
+    <div id="dOrc"></div>
     ${p.justificativa ? `<div class="just"><span>Por que precisa</span>${esc(p.justificativa)}</div>` : ''}
     <div class="sec-t">${cots.length ? 'Itens e cotações' : `${itens.length} ${itens.length === 1 ? 'item' : 'itens'}`}<span class="tot">${cots.length ? cots.length + (cots.length === 1 ? ' cotação' : ' cotações') : estimado != null ? 'total ' + brl(estimado) : ''}</span></div>
     ${cots.length ? `<div class="cots">${[...cots].sort((a, b) => a.total - b.total).map((c, i) => `<div class="cot ${c.id === p.cotacao_id ? 'esc' : i === 0 && cots.length > 1 && !p.cotacao_id ? 'menor' : ''}">
@@ -900,6 +970,7 @@ async function abrirPedido(id, acabouDe){
     <div style="display:flex;gap:8px;margin-top:4px"><input class="busca" id="dCom" placeholder="Escrever um comentário"><button class="btn sec" id="dComB">Enviar</button></div>
     <div class="barra-acoes" id="dAcoes"></div>`, 'wide');
   const q = s => ov.querySelector(s);
+  if (!['recusado', 'cancelado'].includes(p.status)) quadroOrcamento(q('#dOrc'), p, valor[1]);
 
   // Ações conforme a etapa e o papel: P = principal (botão grande), S = secundária (vai para "Mais ações")
   const P = [], M = [];
@@ -1060,16 +1131,15 @@ async function abrirAprovar(det){
     ${cots.map(c => `<label class="opc ${c === menor && cots.length > 1 ? 'best' : ''}"><input type="radio" name="cot" value="${c.id}" ${c === menor ? 'checked' : ''}>
       <span><b>${esc(c.fornecedor)}</b><span class="mini">${esc([c.prazo_entrega, c.forma_pagamento, c === menor && cots.length > 1 ? 'menor preço' : ''].filter(Boolean).join(' · '))}</span></span>
       <span class="v num">${brl(c.total)}</span></label>`).join('')}
-    <div class="impacto" id="aMes"></div>
+    <div id="aOrc"></div>
     <label class="fld">Comentário (opcional)<input id="aCom"></label>
     <div class="acts"><span class="grow"></span><button class="btn ok" id="aOk">Aprovar</button></div>`);
   const q = s => ov.querySelector(s);
   const escolhido = () => cots.find(c => c.id === +ov.querySelector('input[name=cot]:checked').value);
-  // Referência só com dados deste app: o que já foi aprovado nesta finalidade no mês e no ano
-  const mes = hojeISO().slice(0, 7), ano = mes.slice(0, 4);
-  const mesma = D.pedidos.filter(x => x.id !== p.id && x.finalidade_id === p.finalidade_id && x.aprovado_em && ['aprovado', 'comprado', 'recebido', 'pago'].includes(x.status));
-  const soma = a => a.reduce((s, x) => s + (+x.total_aprovado || 0), 0);
-  q('#aMes').innerHTML = `<b>Já aprovado em ${esc(p.finalidade || 'esta finalidade')}</b><div class="leg" style="margin-top:6px"><span>Neste mês: ${brl0(soma(mesma.filter(x => x.aprovado_em.slice(0, 7) === mes)))}</span><span>Em ${ano}: ${brl0(soma(mesma.filter(x => x.aprovado_em.slice(0, 4) === ano)))}</span><span>${mesma.length} pedido(s)</span></div>`;
+  // Orçamento do mês com o valor da cotação escolhida
+  const orc = () => quadroOrcamento(q('#aOrc'), p, escolhido().total);
+  ov.addEventListener('change', e => { if (e.target.name === 'cot') orc(); });
+  orc();
   q('#aOk').onclick = async () => {
     q('#aOk').disabled = true;
     try { await rpc('cmp_acao', { p_pin: S.pin, p_pedido: p.id, p_acao: 'aprovar', p_comentario: q('#aCom').value || null, p_dados: { cotacao_id: escolhido().id } });
